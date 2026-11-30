@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Security history{% endblock %}
+{% block content %}
+<h1>Security history</h1><p class="sub">Your last 200 logins, encryptions and decryption attempts. Times are UTC.</p>
+<div class="card wrap"><table class="tbl"><thead><tr><th>Time</th><th>Action</th><th>Detail</th><th>Result</th><th>IP address</th></tr></thead><tbody id="rows"></tbody></table></div>
+{% endblock %}
+{% block script %}<script>
+(async()=>{const h=await api('/api/history');
+rows.innerHTML=h.length?h.map(r=>`<tr><td>${esc(r.created)}</td><td>${esc(r.action)}</td><td>${esc(r.detail)}</td><td><span class="pill ${r.ok?'ok':'bad'}">${r.ok?'OK':'Failed'}</span></td><td>${esc(r.ip)}</td></tr>`).join(''):'<tr><td colspan="5">No activity recorded yet.</td></tr>';})();
+</script>{% endblock %}

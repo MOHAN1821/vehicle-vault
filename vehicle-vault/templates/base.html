@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<title>{% block title %}VehicleVault{% endblock %} – Secure Vehicle Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="/"><i></i>VehicleVault</a>
+  <nav>
+  {% set p = request.path %}
+  {% if user %}
+    <a href="/dashboard" class="{{ 'on' if p=='/dashboard' }}">Dashboard</a>
+    <a href="/vehicles" class="{{ 'on' if p=='/vehicles' }}">Vehicle details</a>
+    <a href="/encrypt" class="{{ 'on' if p=='/encrypt' }}">Encrypt</a>
+    <a href="/decrypt" class="{{ 'on' if p=='/decrypt' }}">Decrypt</a>
+    <a href="/history" class="{{ 'on' if p=='/history' }}">Security history</a>
+    <a href="/logout">Log out ({{ user }})</a>
+  {% else %}
+    <a href="/">Home</a><a href="/login">Log in</a><a href="/register">Register</a>
+  {% endif %}
+  </nav>
+</div></header>
+<main>{% block content %}{% endblock %}</main>
+<footer>Secure Vehicle Data Encryption System for Connected and Autonomous Vehicles · AES-256-GCM</footer>
+<script src="/static/app.js"></script>
+{% block script %}{% endblock %}
+</body></html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Encrypt{% endblock %}
+{% block content %}
+<h1>Encrypt data</h1><p class="sub">Protect any text, such as vehicle messages or telemetry. Copy the result or save it to your vault.</p>
+<div class="card" style="max-width:640px"><form id="f">
+<label for="t">Text to encrypt</label><textarea id="t" name="text" required></textarea>
+<label for="k">Encryption key (8+ characters)</label><input id="k" name="key" type="password" required minlength="8" autocomplete="off">
+<label for="l">Label (if saving)</label><input id="l" name="label" placeholder="e.g. Diagnostic message">
+<label style="font-weight:400"><input type="checkbox" id="sv" style="width:auto"> Save to my vault</label>
+<button class="btn" type="submit">Encrypt</button><div class="msg" role="alert"></div>
+<div id="out" style="display:none"><div class="token" id="tok"></div><button type="button" class="btn ghost sm" style="margin-top:.6rem" onclick="copy(tok)">Copy encrypted text</button></div></form></div>
+{% endblock %}
+{% block script %}<script>
+const f=document.getElementById('f'),m=f.querySelector('.msg');
+f.addEventListener('submit',async e=>{e.preventDefault();m.className='msg';const v=Object.fromEntries(new FormData(f));v.save=sv.checked;
+try{const d=await api('/api/encrypt','POST',v);tok.textContent=d.token;out.style.display='block';show(m,v.save?'Encrypted and saved.':'Encrypted.',true);}catch(x){show(m,x.message,false);}});
+</script>{% endblock %}

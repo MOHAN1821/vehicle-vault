@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Vehicle details{% endblock %}
+{% block content %}
+<h1>Vehicle details</h1><p class="sub">Enter vehicle information. It is encrypted in your browser session on the server and only the encrypted form is stored.</p>
+<div class="two">
+<div class="card"><h2>Add a vehicle</h2>
+<form id="f"><label for="label">Label (visible, not encrypted)</label><input id="label" name="label" placeholder="e.g. Fleet car 1">
+<label for="vin">VIN</label><input id="vin" name="vin" required maxlength="40">
+<label for="mm">Make and model</label><input id="mm" name="make_model" required>
+<label for="pl">Licence plate</label><input id="pl" name="plate">
+<label for="ow">Owner</label><input id="ow" name="owner">
+<label for="nt">Notes</label><textarea id="nt" name="notes" style="min-height:70px"></textarea>
+<label for="k">Encryption key (8+ characters, not stored anywhere)</label><input id="k" name="key" type="password" required minlength="8" autocomplete="off">
+<button class="btn" type="submit">Encrypt and save</button><div class="msg" role="alert"></div></form></div>
+<div class="card"><h2>Your encrypted records</h2><p class="sub">Without the key, only this unreadable text exists on the server.</p>
+<div class="wrap"><table class="tbl" id="list"></table></div></div>
+</div>
+{% endblock %}
+{% block script %}<script>
+async function load(){const r=(await api('/api/records')).filter(x=>x.kind==='vehicle');
+document.getElementById('list').innerHTML=r.length?r.map(x=>`<tr><td><b>${esc(x.label)}</b><br><small>${esc(x.created)} UTC</small><div class="token">${esc(x.token.slice(0,48))}…</div></td>
+<td><a class="btn sm" href="/decrypt?id=${x.id}">Decrypt</a> <button class="btn ghost sm" onclick="del(${x.id})">Delete</button></td></tr>`).join(''):'<tr><td>No vehicles yet. Add your first one.</td></tr>';}
+async function del(id){if(confirm('Delete this encrypted record permanently?')){await api('/api/records/'+id,'DELETE');load();}}
+form('f','/api/vehicles',(d,f,m)=>{show(m,'Vehicle encrypted and saved.',true);f.reset();load();});load();
+</script>{% endblock %}

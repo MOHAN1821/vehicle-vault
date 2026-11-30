@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>Create your account</h1>
+<p class="sub">Your login password is separate from your encryption key.</p>
+<form id="f"><label for="u">Username</label><input id="u" name="username" required minlength="3" autocomplete="username">
+<label for="e">Email</label><input id="e" name="email" type="email" required autocomplete="email">
+<label for="p">Password (8+ characters)</label><input id="p" name="password" type="password" required minlength="8" autocomplete="new-password">
+<button class="btn" type="submit">Create account</button><div class="msg" role="alert"></div></form>
+<p>Already registered? <a href="/login">Log in</a></p></div>
+{% endblock %}
+{% block script %}<script>form('f','/api/register',(d,f,m)=>{show(m,'Account created. Redirecting to log in…',true);setTimeout(()=>location='/login',900);});</script>{% endblock %}

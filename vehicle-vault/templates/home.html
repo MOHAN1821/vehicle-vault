@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Vehicle data that only its owner can read</h1>
+    <p class="sub">Connected and autonomous vehicles produce VINs, owner details and messages. VehicleVault encrypts them with AES-256 before they reach the database, so a stolen database is unreadable.</p>
+    {% if user %}<a class="btn alt" href="/dashboard">Open dashboard</a>
+    {% else %}<a class="btn alt" href="/register">Create account</a> <a class="btn ghost" style="color:#fff;border-color:#4b7f91" href="/login">Log in</a>{% endif %}
+  </div>
+  <div class="flow">You type   <em>VIN 1HGCM82633A004352</em>
+   │
+   ▼  PBKDF2 (200,000 rounds) + random salt
+AES-256-GCM encrypt with <em>your key</em>
+   │
+   ▼
+Database stores <em>djEx9fQ2…kT8w==</em>
+   │
+   ▼  only with the correct key
+You read  <em>VIN 1HGCM82633A004352</em></div>
+</section>
+<div class="grid">
+  <div class="card"><h2>Encrypted storage</h2><p>Vehicle details are encrypted before saving. The server never stores your key.</p></div>
+  <div class="card"><h2>Tamper detection</h2><p>AES-GCM rejects any data that was changed, even by one character.</p></div>
+  <div class="card"><h2>Activity log</h2><p>Every login, encryption and failed decryption is recorded for you to review.</p></div>
+  <div class="card"><h2>Works anywhere</h2><p>Use it from a phone, tablet or laptop, from any location.</p></div>
+</div>
+{% endblock %}

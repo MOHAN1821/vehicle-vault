@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Decrypt{% endblock %}
+{% block content %}
+<h1>Decrypt data</h1><p class="sub">Choose a saved record or paste encrypted text, then enter the key you used.</p>
+<div class="card" style="max-width:640px"><form id="f">
+<label for="r">Saved record</label><select id="r" name="record_id"><option value="">— paste encrypted text instead —</option></select>
+<label for="t">Encrypted text</label><textarea id="t" name="token"></textarea>
+<label for="k">Encryption key</label><input id="k" name="key" type="password" required autocomplete="off">
+<button class="btn" type="submit">Decrypt</button><div class="msg" role="alert"></div>
+<div id="out" class="token" style="display:none;font-family:inherit;font-size:.95rem"></div></form></div>
+{% endblock %}
+{% block script %}<script>
+(async()=>{const rs=await api('/api/records');r.innerHTML+=rs.map(x=>`<option value="${x.id}">${esc(x.label)} (${x.kind}, ${esc(x.created)})</option>`).join('');
+const id=new URLSearchParams(location.search).get('id');if(id)r.value=id;})();
+const f=document.getElementById('f'),m=f.querySelector('.msg');
+f.addEventListener('submit',async e=>{e.preventDefault();m.className='msg';out.style.display='none';
+const v=Object.fromEntries(new FormData(f));if(!v.record_id)delete v.record_id;
+try{const d=await api('/api/decrypt','POST',v);
+out.innerHTML=typeof d.plain==='object'?Object.entries(d.plain).map(([k,x])=>`<b>${esc(k.replace('_',' '))}:</b> ${esc(x)||'—'}`).join('<br>'):esc(d.plain);
+out.style.display='block';show(m,'Decrypted successfully.',true);}catch(x){show(m,x.message,false);}});
+</script>{% endblock %}

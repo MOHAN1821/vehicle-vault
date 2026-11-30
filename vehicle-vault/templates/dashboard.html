@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Security overview</h1><p class="sub">What is protected in your vault and what happened recently.</p>
+<div class="grid" id="stats"></div>
+<div class="two">
+<div class="card"><h2>Protection mix</h2><div class="bars" id="bars"></div></div>
+<div class="card"><h2>Recent activity</h2><div class="wrap"><table class="tbl" id="recent"></table></div><a class="btn ghost sm" href="/history">See all activity</a></div>
+</div>
+<div class="card"><h2>Active protections</h2><p>AES-256-GCM encryption · PBKDF2-SHA256 key derivation (200,000 rounds) · random salt and nonce per record · hashed passwords · login lockout after 5 failures · CSRF tokens · 2-hour sessions.</p></div>
+{% endblock %}
+{% block script %}<script>
+(async()=>{const s=await api('/api/stats');
+const items=[['Encrypted vehicles',s.vehicles,''],['Encrypted messages',s.messages,''],['Successful decryptions',s.decrypts,''],['Failed attempts',s.failed,s.failed?'warn':'']];
+document.getElementById('stats').innerHTML=items.map(i=>`<div class="card stat ${i[2]}"><b>${i[1]}</b><span>${i[0]}</span></div>`).join('');
+const mx=Math.max(1,...items.map(i=>i[1]));
+document.getElementById('bars').innerHTML=items.map(i=>`<div><span style="width:${i[1]/mx*60}%"></span>${i[0]} (${i[1]})</div>`).join('');
+document.getElementById('recent').innerHTML=s.recent.length?s.recent.map(r=>`<tr><td>${esc(r.action)}</td><td>${esc(r.detail)}</td><td><span class="pill ${r.ok?'ok':'bad'}">${r.ok?'OK':'Failed'}</span></td><td>${esc(r.created)} UTC</td></tr>`).join(''):'<tr><td>No activity yet. Add a vehicle to get started.</td></tr>';})();
+</script>{% endblock %}
