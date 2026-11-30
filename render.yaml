@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: vehicle-vault
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    autoDeployTrigger: commit
